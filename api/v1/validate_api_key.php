@@ -134,6 +134,9 @@ if (isset($api_key)) {
         // What it is used for - each call counted to its day and endpoint (functions/api_keys.php)
         apiKeyUsageRecord($row['api_key_id'], apiKeyUsageEndpoint($_SERVER['REQUEST_URI'] ?? ''), getIP());
 
+        // Which ITFlow this is - release, database version and commit - for the app making the call
+        apiServerVersionHeaders();
+
         // Set limit & offset for queries
         if (isset($_GET['limit'])) {
             $limit = intval($_GET['limit']);

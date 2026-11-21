@@ -341,3 +341,38 @@ function apiKeyWatch() {
         );
     }
 }
+
+/*
+ * What this ITFlow is - its release (APP_VERSION), the database version it is stamped at and
+ * the commit it runs, '' off a git checkout. Sent as headers with every API call a key gets
+ * through on (apiServerVersionHeaders()), so an app can tell what the server has before it
+ * uses a feature, rather than finding out from an error.
+ */
+function apiServerVersion() {
+    global $mysqli;
+    if (!defined('APP_VERSION')) {
+        require_once __DIR__ . '/../includes/app_version.php';
+    }
+    $database_version = '';
+    $row = mysqli_fetch_assoc(mysqli_query($mysqli, "SELECT config_current_database_version FROM settings WHERE company_id = 1"));
+    if ($row) {
+        $database_version = (string) $row['config_current_database_version'];
+    }
+    return [
+        'version' => (string) APP_VERSION,
+        'database_version' => $database_version,
+        'commit' => gitCurrentCommit(),
+    ];
+}
+
+/* X-ITFlow-Version, X-ITFlow-Database-Version and X-ITFlow-Commit - only to a key that passed, never before. */
+function apiServerVersionHeaders() {
+    $info = apiServerVersion();
+    header('X-ITFlow-Version: ' . $info['version']);
+    if ($info['database_version'] !== '') {
+        header('X-ITFlow-Database-Version: ' . $info['database_version']);
+    }
+    if ($info['commit'] !== '') {
+        header('X-ITFlow-Commit: ' . $info['commit']);
+    }
+}
