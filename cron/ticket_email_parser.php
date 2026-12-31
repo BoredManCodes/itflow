@@ -28,6 +28,7 @@ require_once "../config.php";
 // Set Timezone
 require_once "../includes/inc_set_timezone.php";
 require_once "../functions.php";
+mailParserLoad();
 
 // Get settings for the "default" company
 require_once "../includes/load_global_settings.php";

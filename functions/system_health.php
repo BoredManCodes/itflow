@@ -86,7 +86,7 @@ function healthRequiredExtensions() {
         defined('FROM_SETUP') || define('FROM_SETUP', true); // the file's guard against being opened on its own
         require_once $file;
     }
-    return function_exists('setupRequiredExtensions') ? setupRequiredExtensions() : ['mysqli' => 'the database', 'intl' => 'money and dates', 'curl' => 'mail', 'mbstring' => 'text', 'iconv' => 'emails in older character sets', 'gd' => 'images', 'xml' => 'mail and documents', 'openssl' => 'encryption', 'fileinfo' => 'uploads'];
+    return function_exists('setupRequiredExtensions') ? setupRequiredExtensions() : ['mysqli' => 'the database', 'intl' => 'money and dates', 'curl' => 'mail', 'mbstring' => 'text', 'gd' => 'images', 'xml' => 'mail and documents', 'openssl' => 'encryption', 'fileinfo' => 'uploads'];
 }
 
 /** The host ITFlow's links use ($config_base_url), without a port or path - lower case. */
@@ -360,6 +360,10 @@ function healthPhpChecks() {
     $items[] = class_exists('ZipArchive')
         ? healthItem('zip extension', 'ok', 'Installed')
         : healthItem('zip extension', 'warning', 'Not installed', 'Backups and client exports are zip files - <code>apt install php-zip</code>.');
+
+    if (!extension_loaded('iconv')) {
+        $items[] = healthItem('iconv extension', 'info', 'Not installed', function_exists('setupIconvFix') ? setupIconvFix() : 'ITFlow reads most email without it, but it knows more of the older character sets.');
+    }
 
     // OPcache keeps ITFlow's code compiled between pages - its figures can't be read where opcache.restrict_api shuts them away
     $opcache = function_exists('opcache_get_status') ? @opcache_get_status(false) : false;

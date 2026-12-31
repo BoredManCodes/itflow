@@ -30,7 +30,7 @@ $header_text = '';
 $body_text = '';
 $attachment_names = [];
 if ($raw !== '') {
-    require_once dirname(__DIR__, 3) . '/libs/vendor/autoload.php'; // ImapEngine
+    mailParserLoad();
     // The header block as it came - everything before the first blank line, folded lines kept
     $split = preg_split("/\r?\n\r?\n/", $raw, 2);
     $header_text = $split[0] ?? '';

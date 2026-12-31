@@ -217,8 +217,9 @@ function emailHtml(array $email) {
     $marker = !empty($email['marker'])
         ? '<div style="padding:0 0 10px;font-size:12px;color:#808080;' . $font . '"><i style="color:#808080">' . EMAIL_REPLY_MARKER . '</i></div>'
         : '';
+    // Not &#8204; - the only old Windows charset that has it is Windows-1256 (Arabic), so replies could come back in that
     $preview = trim((string) ($email['preview'] ?? '')) !== ''
-        ? '<div style="display:none;max-height:0;overflow:hidden;mso-hide:all;font-size:1px;line-height:1px;color:#f1f3f5;">' . $e($email['preview']) . str_repeat('&#8204;&nbsp;', 40) . '</div>'
+        ? '<div style="display:none;max-height:0;overflow:hidden;mso-hide:all;font-size:1px;line-height:1px;color:#f1f3f5;">' . $e($email['preview']) . str_repeat('&#847;&nbsp;', 40) . '</div>'
         : '';
 
     return '<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
@@ -495,7 +496,7 @@ function emailPlainText($html, $limit = 0) {
     $html = preg_replace(['#<br\s*/?>#i', '#</p\s*>#i', '#</(div|li|tr|h[1-6]|blockquote|table|pre)\s*>#i', '#<li\b[^>]*>#i'], ["\n", "\n\n", "\n", '- '], $html);
     $text = html_entity_decode(strip_tags($html), ENT_QUOTES | ENT_HTML5, 'UTF-8');
     // Non-breaking and zero-width spaces too - unless the text isn't valid UTF-8, where /u gives up
-    $text = preg_replace("/[ \t\x{00A0}\x{200B}\x{200C}]+/u", ' ', $text) ?? preg_replace("/[ \t]+/", ' ', $text);
+    $text = preg_replace("/[ \t\x{00A0}\x{034F}\x{200B}\x{200C}]+/u", ' ', $text) ?? preg_replace("/[ \t]+/", ' ', $text);
     $text = trim((string) preg_replace(["/ *\n */", "/\n{3,}/"], ["\n", "\n\n"], $text));
     if ($text === '' && $pictures) {
         return $pictures === 1 ? '[A picture]' : "[$pictures pictures]";
@@ -569,7 +570,7 @@ function emailReplyHasText($html) {
         '/^\s*Sent from my\b.*$/imu',
         '/^\s*>.*$/mu',
     ], '', $text) ?? $text;
-    return trim((string) preg_replace('/[\s\x{00A0}\x{200B}]+/u', '', $text)) !== '';
+    return trim((string) preg_replace('/[\s\x{00A0}\x{034F}\x{200B}\x{200C}]+/u', '', $text)) !== '';
 }
 
 /*

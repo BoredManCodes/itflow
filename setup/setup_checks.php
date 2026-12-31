@@ -20,8 +20,7 @@ const SETUP_UPLOAD_RECOMMENDED = 500 * 1024 * 1024;
 /*
  * The PHP extensions ITFlow can't run without - name => what it is for.
  * mysqli the database, intl money and dates, curl mail and outside calls,
- * mbstring text, iconv emails in charsets mbstring can't read (Windows-1256
- * and a few others), gd images, xml mail and documents, openssl the encrypted
+ * mbstring text, gd images, xml mail and documents, openssl the encrypted
  * passwords and 2FA codes, fileinfo checking what an upload really is.
  */
 function setupRequiredExtensions() {
@@ -30,12 +29,16 @@ function setupRequiredExtensions() {
         'intl' => 'money, numbers and dates in your language',
         'curl' => 'mail and the services ITFlow talks to',
         'mbstring' => 'text in any language',
-        'iconv' => 'reading emails in older character sets',
         'gd' => 'logos, avatars and images',
         'xml' => 'mail and documents',
         'openssl' => 'the encrypted passwords and 2FA codes',
         'fileinfo' => 'checking what an uploaded file really is',
     ];
+}
+
+/* What to do about iconv - only recommended, as the bundled libraries have a stand-in for it. */
+function setupIconvFix() {
+    return 'ITFlow reads most email without it, but it knows more of the older character sets - <code>phpenmod iconv</code> on Debian and Ubuntu, <code>apk add php' . PHP_MAJOR_VERSION . PHP_MINOR_VERSION . '-iconv</code> on Alpine - then restart the web server.';
 }
 
 /* One check - its label, whether it passed, what was found, and how to fix it. */
@@ -140,6 +143,9 @@ function setupChecks($root, $from_web = true) {
     $zip = class_exists('ZipArchive');
     $recommended[] = setupCheck('PHP zip extension', $zip, $zip ? 'Installed' : 'Not installed',
         'Backups and client exports are zip files - install it, <code>apt install php-zip</code> on Debian and Ubuntu.');
+
+    $iconv = extension_loaded('iconv');
+    $recommended[] = setupCheck('PHP iconv extension', $iconv, $iconv ? 'Installed' : 'Not installed', setupIconvFix());
 
     // One-click updates (Maintenance > Update) run git, through exec and shell_exec
     $disabled = array_map('trim', explode(',', (string) ini_get('disable_functions')));

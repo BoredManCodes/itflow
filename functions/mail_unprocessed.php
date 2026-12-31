@@ -184,7 +184,7 @@ function mailUnprocessedRead(array $row) {
         return $out;
     }
     $raw = (string) file_get_contents($path);
-    require_once dirname(__DIR__) . '/libs/vendor/autoload.php'; // ImapEngine
+    mailParserLoad();
     $out['headers'] = preg_split("/\r?\n\r?\n/", $raw, 2)[0] ?? '';
     try {
         $message = new \DirectoryTree\ImapEngine\FileMessage($raw);

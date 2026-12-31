@@ -437,7 +437,7 @@ function mailGraphSendLarge($mail, $token) {
  * full access to.
  */
 function mailGraphMailbox($token, $username) {
-    require_once dirname(__DIR__) . '/libs/vendor/autoload.php'; // ImapEngine
+    mailParserLoad();
     require_once __DIR__ . '/mail_graph_mailbox.php';
     return new MailGraphMailbox($token, trim((string) $username));
 }

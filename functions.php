@@ -172,6 +172,7 @@ require_once __DIR__ . '/functions/settings.php';
 require_once __DIR__ . '/functions/agent_nav.php';
 require_once __DIR__ . '/functions/mail_queue.php';
 require_once __DIR__ . '/functions/mail_secret.php';
+require_once __DIR__ . '/functions/mail_charset.php';
 require_once __DIR__ . '/functions/mail_unprocessed.php';
 require_once __DIR__ . '/functions/ticket_reply_send.php';
 require_once __DIR__ . '/functions/guest_link.php';

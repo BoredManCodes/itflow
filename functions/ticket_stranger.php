@@ -81,7 +81,7 @@ function ticketStrangerFiles($raw) {
     $dropped = [];
     $max_bytes = 15728640;
     $max_inline_bytes = 2097152;
-    require_once dirname(__DIR__) . '/libs/vendor/autoload.php'; // ImapEngine
+    mailParserLoad();
     try {
         $message = new \DirectoryTree\ImapEngine\FileMessage((string) $raw);
         foreach ($message->attachments() as $att) {
